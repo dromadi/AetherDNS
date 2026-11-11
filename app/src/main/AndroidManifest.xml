@@ -3,6 +3,13 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!--
+        libadb-android tidak mencantumkan targetSdk, sehingga manifest merger menambahkan izin warisan Android 1.x
+        (telepon & penyimpanan) secara implisit. AetherDNS tidak memakainya; dihapus agar daftar izin jujur.
+    -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Setelah reboot: menyelesaikan "Jeda 15 menit" dan mendaftarkan ulang pemicu jaringan Autopilot / Aturan Pintar -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

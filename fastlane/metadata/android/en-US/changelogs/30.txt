@@ -1,0 +1,3 @@
+• Security: a deliberately slow server can no longer stall resolver checks (12-second limit)
+• Removed phone and storage permissions the app never used from its permission list
+• Automated security tests against malicious DNS servers and hostile input

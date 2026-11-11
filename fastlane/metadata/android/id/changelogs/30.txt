@@ -1,0 +1,3 @@
+• Keamanan: pengecekan resolver tidak bisa lagi ditahan lama oleh server yang sengaja lambat (batas 12 detik)
+• Izin telepon dan penyimpanan yang tidak pernah dipakai dihapus dari daftar izin aplikasi
+• Pengujian keamanan otomatis terhadap server DNS jahat dan masukan berbahaya

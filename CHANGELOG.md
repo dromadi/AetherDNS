@@ -3,6 +3,17 @@
 Format per versi: `## [X.Y.Z] - YYYY-MM-DD`. Bagian versi yang cocok dengan tag rilis otomatis
 dipakai sebagai catatan rilis GitHub oleh `.github/workflows/release.yml`.
 
+## [2.1.3] - 2026-11-11
+
+Hasil pentest (detail di `docs/SECURITY-AUDIT.md`).
+
+### Keamanan
+- **Slowloris**: server DNS-over-TLS yang mengirim balasan sangat lambat bisa menahan pengecekan resolver lebih dari 60 detik (termasuk pengecekan latar Autopilot). Kini setiap sesi dibatasi total 12 detik.
+- APK release tidak lagi meminta izin telepon (`READ_PHONE_STATE`) dan penyimpanan yang ditambahkan otomatis oleh library aktivasi; AetherDNS tidak pernah memakainya.
+
+### Pengujian
+- Suite pentest otomatis di CI: server DoT jahat sungguhan (MITM, sertifikat salah/kedaluwarsa, ID palsu, balasan sampah/terpotong, slowloris) dan fuzzing semua parser serta upaya bypass validasi hostname dan token otomasi.
+
 ## [2.1.2] - 2026-11-11
 
 Hasil audit keamanan, privasi, dan kesiapan rilis.

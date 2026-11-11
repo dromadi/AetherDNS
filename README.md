@@ -2,7 +2,7 @@
 
 AetherDNS adalah aplikasi Android modern (Clean Architecture + Jetpack Compose + Material 3) yang berfungsi sebagai pengendali DNS-over-TLS (DoT) bawaan sistem operasi Android untuk mitigasi dan penyaringan (*sinkholing*) iklan dan telemetri tanpa membebani baterai dan RAM perangkat.
 
-Versi terbaru dan catatan perubahan: lihat [CHANGELOG.md](CHANGELOG.md).
+Versi terbaru dan catatan perubahan: lihat [CHANGELOG.md](CHANGELOG.md). Hasil audit keamanan & pentest: [docs/SECURITY-AUDIT.md](docs/SECURITY-AUDIT.md).
 
 ## Fitur utama
 

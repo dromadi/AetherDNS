@@ -10,6 +10,11 @@ import java.net.InetSocketAddress
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.security.cert.CertificateException
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.*
 import kotlin.random.Random
 
@@ -68,17 +73,29 @@ object DotProbe : DotProber by DotProbeClient.default, ResolverInspector by DotP
  * di Android verifier default memeriksa SAN/CN sertifikat dengan benar.
  */
 class DotProbeClient(
-    private val hostnameVerifier: HostnameVerifier = HttpsURLConnection.getDefaultHostnameVerifier()
+    private val hostnameVerifier: HostnameVerifier = HttpsURLConnection.getDefaultHostnameVerifier(),
+    /** Hanya untuk pengujian (server jahat lokal di port acak); aplikasi selalu memakai 853. */
+    private val port: Int = DOT_PORT,
+    /** Hanya untuk pengujian: konteks TLS yang memercayai CA uji. Bawaan = trust store sistem. */
+    private val sslContextFactory: () -> SSLContext = { SSLContext.getInstance("TLS").apply { init(null, null, null) } }
 ) : DotProber, ResolverInspector {
 
     companion object {
         private const val DOT_PORT = 853
         private const val TIMEOUT_MS = 3500
 
+        /** Batas waktu total satu sesi (handshake + semua kueri), terlepas dari batas per-bacaan [TIMEOUT_MS]. */
+        const val SESSION_DEADLINE_MS = 12_000L
+
         /** Domain kanari yang tidak masuk blocklist resolver filtering mana pun. */
         private const val CANARY_DOMAIN = "example.com"
 
         internal val default by lazy { DotProbeClient() }
+
+        /** Satu thread daemon bersama untuk tenggat sesi; hanya menutup socket, tidak pernah memblokir. */
+        private val WATCHDOG: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor { r ->
+            Thread(r, "dot-probe-deadline").apply { isDaemon = true }
+        }
 
         private fun rcodeName(rcode: Int): String = when (rcode) {
             DnsWireFormat.RCODE_SERVFAIL -> "SERVFAIL"
@@ -176,10 +193,19 @@ class DotProbeClient(
         val targetFqdn = (validation as HostnameValidator.Result.Valid).fqdn
 
         var socket: SSLSocket? = null
+        // Batas per-bacaan (soTimeout) tidak menghentikan server yang mengirim satu byte tiap beberapa detik
+        // (slowloris): tenggat total menutup socket paksa, dan kegagalan apa pun setelahnya dilaporkan TIMEOUT.
+        val deadlineHit = AtomicBoolean(false)
+        var watchdog: ScheduledFuture<*>? = null
+        fun fail(cause: DotProbeCause, detail: String? = null): T =
+            onFailure(if (deadlineHit.get()) DotProbeResult.Failure(DotProbeCause.TIMEOUT) else DotProbeResult.Failure(cause, detail))
         try {
-            val sslContext = SSLContext.getInstance("TLS")
-            sslContext.init(null, null, null)
-            socket = sslContext.socketFactory.createSocket() as SSLSocket
+            val created = sslContextFactory().socketFactory.createSocket() as SSLSocket
+            socket = created
+            watchdog = WATCHDOG.schedule({
+                deadlineHit.set(true)
+                runCatching { created.close() }
+            }, SESSION_DEADLINE_MS, TimeUnit.MILLISECONDS)
             socket.soTimeout = TIMEOUT_MS
 
             // Enable SNI (Server Name Indication)
@@ -189,8 +215,8 @@ class DotProbeClient(
 
             // Connect & perform TLS handshake
             val handshakeStart = System.nanoTime()
-            val endpoint = address?.let { InetSocketAddress(InetAddress.getByName(it), DOT_PORT) }
-                ?: InetSocketAddress(targetFqdn, DOT_PORT)
+            val endpoint = address?.let { InetSocketAddress(InetAddress.getByName(it), port) }
+                ?: InetSocketAddress(targetFqdn, port)
             socket.connect(endpoint, TIMEOUT_MS)
             socket.startHandshake()
             val handshakeMs = (System.nanoTime() - handshakeStart) / 1_000_000
@@ -208,20 +234,21 @@ class DotProbeClient(
             block(Session(socket, handshakeMs))
         } catch (e: SSLException) {
             val cause = if (e.cause is CertificateException) DotProbeCause.CERT_UNTRUSTED else DotProbeCause.TLS
-            onFailure(DotProbeResult.Failure(cause, (e.cause ?: e).message))
+            fail(cause, (e.cause ?: e).message)
         } catch (e: CertificateException) {
-            onFailure(DotProbeResult.Failure(DotProbeCause.CERT_UNTRUSTED, e.message))
+            fail(DotProbeCause.CERT_UNTRUSTED, e.message)
         } catch (e: SocketTimeoutException) {
-            onFailure(DotProbeResult.Failure(DotProbeCause.TIMEOUT))
+            fail(DotProbeCause.TIMEOUT)
         } catch (e: UnknownHostException) {
-            onFailure(DotProbeResult.Failure(DotProbeCause.RESOLVE))
+            fail(DotProbeCause.RESOLVE)
         } catch (e: EOFException) {
-            onFailure(DotProbeResult.Failure(DotProbeCause.DNS_QUERY))
+            fail(DotProbeCause.DNS_QUERY)
         } catch (e: DnsProtocolException) {
-            onFailure(DotProbeResult.Failure(DotProbeCause.DNS_QUERY))
+            fail(DotProbeCause.DNS_QUERY)
         } catch (e: Exception) {
-            onFailure(DotProbeResult.Failure(DotProbeCause.OTHER, "${e.javaClass.simpleName}: ${e.message}"))
+            fail(DotProbeCause.OTHER, "${e.javaClass.simpleName}: ${e.message}")
         } finally {
+            watchdog?.cancel(false)
             try {
                 socket?.close()
             } catch (_: Exception) {}
