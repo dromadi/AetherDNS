@@ -18,6 +18,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -43,7 +45,11 @@ fun AutopilotContent(
     onRequestNotifications: () -> Unit
 ) {
     PageCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            // Satu target untuk TalkBack: label dibacakan bersama status sakelar, seluruh baris bisa diketuk
+            modifier = Modifier.toggleable(value = status.enabled, role = Role.Switch, onValueChange = onToggle)
+        ) {
             Icon(Icons.Default.AutoMode, contentDescription = null, tint = PrimaryBlue)
             Spacer(modifier = Modifier.width(12.dp))
             Text(
@@ -52,7 +58,7 @@ fun AutopilotContent(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f)
             )
-            Switch(checked = status.enabled, onCheckedChange = onToggle)
+            Switch(checked = status.enabled, onCheckedChange = null)
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(

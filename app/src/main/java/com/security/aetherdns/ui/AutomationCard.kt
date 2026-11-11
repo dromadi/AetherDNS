@@ -1,6 +1,7 @@
 package com.security.aetherdns.ui
 
 import android.content.ClipData
+import android.os.PersistableBundle
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
@@ -14,6 +15,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -36,14 +39,17 @@ fun AutomationCard(state: AutomationState, onToggle: (Boolean) -> Unit, onRegene
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.toggleable(value = state.enabled, role = Role.Switch, onValueChange = onToggle)
+            ) {
                 Icon(Icons.Default.SmartToy, contentDescription = null, tint = PrimaryBlue, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.automation_title), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text(stringResource(R.string.automation_desc), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Switch(checked = state.enabled, onCheckedChange = onToggle)
+                Switch(checked = state.enabled, onCheckedChange = null)
             }
 
             if (state.enabled) {
@@ -95,5 +101,10 @@ fun AutomationCard(state: AutomationState, onToggle: (Boolean) -> Unit, onRegene
 
 private fun copy(context: Context, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText("AetherDNS token", text))
+    val clip = ClipData.newPlainText("AetherDNS token", text).apply {
+        // Android 13+: sembunyikan isi dari pratinjau clipboard dan riwayat keyboard. Kunci literal (nilai
+        // ClipDescription.EXTRA_IS_SENSITIVE) sesuai dokumentasi Android agar aman di bawah API 33; versi lama mengabaikannya.
+        description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+    }
+    clipboard.setPrimaryClip(clip)
 }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import com.security.aetherdns.util.Reachability
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import kotlin.random.Random
@@ -120,5 +121,27 @@ class NetworkInspectorTest {
 
         assertEquals(listOf(null, "94.140.14.14"), probedAddresses)
         assertEquals(CheckResult.PROBLEM, report[NetworkCheck.DOT_REACHABLE])
+    }
+
+    @Test
+    fun `reachability separates blocked, intercepted and offline`() = runTest {
+        val dnsWorks = PlainDnsTransport { server, query, _ -> if (server == "192.0.2.1") null else reply(query, 0, listOf("94.140.14.14")) }
+        fun failingWith(cause: DotProbeCause) = DotAddressProber { _, _ -> DotProbeResult.Failure(cause) }
+
+        assertEquals(Reachability.OK, inspector(dnsWorks).reachability("dns.adguard-dns.com"))
+        // Port 853 diblokir / TLS diputus: memang diblokir
+        assertEquals(Reachability.FAIL, inspector(dnsWorks, failingWith(DotProbeCause.TIMEOUT)).reachability("h"))
+        assertEquals(Reachability.FAIL, inspector(dnsWorks, failingWith(DotProbeCause.TLS)).reachability("h"))
+        // Sertifikat palsu = penyadapan: jangan sampai Autopilot mematikan Private DNS
+        assertEquals(Reachability.OFFLINE, inspector(dnsWorks, failingWith(DotProbeCause.CERT_UNTRUSTED)).reachability("h"))
+        // Nama resolver tidak bisa di-resolve sama sekali: tidak bisa disimpulkan
+        val noDns = PlainDnsTransport { _, _, _ -> null }
+        assertEquals(Reachability.OFFLINE, inspector(noDns, failingWith(DotProbeCause.RESOLVE)).reachability("h"))
+    }
+
+    @Test
+    fun `plain internet means a public resolver answers on port 53`() = runTest {
+        assertTrue(inspector({ _, query, _ -> reply(query, 0, listOf("93.184.215.14")) }).hasPlainInternet())
+        assertFalse(inspector({ _, _, _ -> null }).hasPlainInternet())
     }
 }

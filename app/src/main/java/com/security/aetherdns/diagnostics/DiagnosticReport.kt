@@ -1,6 +1,7 @@
 package com.security.aetherdns.diagnostics
 
 import com.security.aetherdns.data.HistoryEvent
+import com.security.aetherdns.model.DefaultProfiles
 import com.security.aetherdns.util.AuditSummary
 import com.security.aetherdns.util.DotProbeResult
 import com.security.aetherdns.util.NetworkCheck
@@ -94,13 +95,13 @@ object DiagnosticReportFormatter {
         line("Transport", s.network.transport + if (s.network.vpnActive) " + VPN" else "")
         line("Carrier", s.network.carrier.ifBlank { "-" })
         line("OS Private DNS active", yesNo(s.network.osPrivateDnsActive))
-        line("OS Private DNS server", s.network.osPrivateDnsServer ?: "-")
+        line("OS Private DNS server", s.network.osPrivateDnsServer?.let(::maskHostname) ?: "-")
 
         section("Protection")
         val f = s.features
         line("Permission WRITE_SECURE_SETTINGS", yesNo(f.hasPermission))
         line("Private DNS mode", f.mode)
-        line("Specifier", f.specifier.ifBlank { "-" })
+        line("Specifier", f.specifier.ifBlank { "-" }.let(::maskHostname))
         line("Preset", f.presetName ?: "custom / none")
         line("Protection active", yesNo(f.protectionActive))
         line("Paused until", f.pausedUntil?.let { timestamp(it) } ?: "-")
@@ -109,13 +110,13 @@ object DiagnosticReportFormatter {
             when (val p = s.activeResolverProbe) {
                 null -> "not run"
                 is DotProbeResult.Success -> "OK (handshake ${p.handshakeMs} ms, query ${p.queryMs} ms)"
-                is DotProbeResult.Failure -> "FAILED ${p.cause}${p.detail?.let { " ($it)" }.orEmpty()}"
+                is DotProbeResult.Failure -> "FAILED ${p.cause}${p.detail?.let { " (${redactAddresses(it)})" }.orEmpty()}"
             }
         )
 
         section("Activation")
         line("Built-in activation supported", yesNo(f.nativeActivationSupported))
-        line("Built-in activation state", f.activationState)
+        line("Built-in activation state", redactAddresses(f.activationState))
         line("Shizuku", f.shizukuStatus)
         line("Notifications allowed", yesNo(f.notificationsAllowed))
 
@@ -155,7 +156,7 @@ object DiagnosticReportFormatter {
             appendLine("none recorded")
         } else {
             s.history.takeLast(MAX_HISTORY).forEach {
-                appendLine("${timestamp(it.timestamp)}  ${it.action}  by ${it.source}  ${it.resolver}")
+                appendLine("${timestamp(it.timestamp)}  ${it.action}  by ${it.source}  ${maskHostname(it.resolver)}")
             }
         }
 
@@ -166,10 +167,29 @@ object DiagnosticReportFormatter {
         } else {
             line("When", timestamp(crash.timestamp))
             line("Thread", crash.thread)
-            crash.stackTrace.lineSequence().take(MAX_STACK_LINES).forEach { appendLine(it) }
+            crash.stackTrace.lineSequence().take(MAX_STACK_LINES).forEach { appendLine(redactAddresses(it)) }
         }
         appendLine()
         append("=== end ===")
+    }
+
+    private val IPV4 = Regex("""\b(?:\d{1,3}\.){3}\d{1,3}\b""")
+    // Minimal 3 titik dua agar jam ("10:15:30") dan "File.kt:42" tidak ikut tersamarkan
+    private val IPV6 = Regex("""(?i)(?<![0-9a-z:])(?:[0-9a-f]{0,4}:){3,7}[0-9a-f]{0,4}(?![0-9a-z:])""")
+
+    /** Pesan error sistem bisa memuat IP perangkat (mis. "from /192.168.1.23"); laporan sering ditempel publik. */
+    fun redactAddresses(text: String): String = IPV6.replace(IPV4.replace(text, "<ip>"), "<ip>")
+
+    /**
+     * Hostname preset ditampilkan apa adanya. Profil NextDNS (Config ID + nama perangkat) dan resolver pribadi
+     * disamarkan: Config ID memungkinkan orang lain memakai profil tersebut.
+     */
+    fun maskHostname(hostname: String): String = when {
+        hostname.isBlank() || hostname == "-" -> hostname
+        DefaultProfiles.list.any { it.hostname.equals(hostname, ignoreCase = true) } -> hostname
+        hostname.endsWith(".dns.nextdns.io", ignoreCase = true) -> "<profile>.dns.nextdns.io"
+        hostname.count { it == '.' } >= 2 -> "<custom>." + hostname.substringAfter('.')
+        else -> "<custom>"
     }
 
     private fun StringBuilder.section(title: String) {

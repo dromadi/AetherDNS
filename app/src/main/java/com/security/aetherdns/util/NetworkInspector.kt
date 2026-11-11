@@ -121,11 +121,16 @@ class NetworkInspector(
     /** DNS biasa (port 53) ke resolver publik menjawab: aplikasi dan jaringan bisa dipakai. */
     suspend fun hasPlainInternet(): Boolean = withContext(Dispatchers.IO) { resolvePlain(NEUTRAL_DOMAIN) != null }
 
-    /** Untuk Autopilot: [Reachability.OFFLINE] bila jaringan sendiri belum bisa dipakai (bukan salah resolver). */
+    /**
+     * Untuk Autopilot: [Reachability.OFFLINE] bila tidak bisa disimpulkan dengan aman (jaringan belum siap), dan
+     * [Reachability.FAIL] hanya bila DNS terenkripsi diblokir. Sertifikat tak tepercaya = tanda penyadapan TLS:
+     * mematikan Private DNS justru menyerahkan DNS polos ke penyadap, jadi dianggap OFFLINE (tidak bertindak).
+     */
     suspend fun reachability(hostname: String): Reachability = when (val result = probeResolver(hostname)) {
         is DotProbeResult.Success -> Reachability.OK
-        is DotProbeResult.Failure -> when (classifyDot(result)) {
-            CheckResult.PROBLEM -> Reachability.FAIL
+        is DotProbeResult.Failure -> when {
+            result.cause == DotProbeCause.CERT_UNTRUSTED -> Reachability.OFFLINE
+            classifyDot(result) == CheckResult.PROBLEM -> Reachability.FAIL
             else -> Reachability.OFFLINE
         }
     }

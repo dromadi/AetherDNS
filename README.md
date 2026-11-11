@@ -1,6 +1,16 @@
-# AetherDNS - Native Android Private DNS & Ad-Sinkhole Controller (v1.16.1)
+# AetherDNS - Native Android Private DNS & Ad-Sinkhole Controller
 
 AetherDNS adalah aplikasi Android modern (Clean Architecture + Jetpack Compose + Material 3) yang berfungsi sebagai pengendali DNS-over-TLS (DoT) bawaan sistem operasi Android untuk mitigasi dan penyaringan (*sinkholing*) iklan dan telemetri tanpa membebani baterai dan RAM perangkat.
+
+Versi terbaru dan catatan perubahan: lihat [CHANGELOG.md](CHANGELOG.md).
+
+## Fitur utama
+
+- **Autopilot** (aktif secara bawaan): menjeda proteksi untuk halaman login Wi-Fi dan jaringan yang memblokir DNS terenkripsi, pindah ke resolver sejenis bila resolver pilihan tak terjangkau, lalu kembali sendiri. Tanpa service latar: Android membangunkan aplikasi beberapa detik saat jaringan berganti.
+- **Aturan Pintar**: resolver per jenis jaringan (Wi-Fi / data seluler / tercepat otomatis) dan jadwal mingguan (misalnya mode keluarga malam).
+- **Insight** (hanya di HP): kecepatan DNS per jaringan, rapor jaringan, riwayat proteksi, uji stabilitas koneksi, statistik NextDNS 7 hari.
+- **Kesehatan proteksi** di Beranda, **Laporan diagnostik** yang bisa disalin, dan halaman **"Kenapa masih ada iklan?"**.
+- 13 resolver teruji, uji kecepatan & filter, tile Quick Settings, widget, pintasan, jeda 15 menit, otomasi Tasker/MacroDroid.
 
 ---
 
@@ -55,10 +65,10 @@ AetherDNS adalah aplikasi Android modern (Clean Architecture + Jetpack Compose +
 ---
 
 ## Cek Jaringan
-Di Beranda, **Cek jaringan → Periksa** menunjukkan apakah penyedia internet Anda menyadap atau memalsukan jawaban DNS biasa (mis. menyisipkan iklan atau halaman pengalihan), dan apakah jaringan saat ini mengizinkan DNS terenkripsi. Pemeriksaan juga berjalan otomatis saat aplikasi dibuka dan saat jaringan berganti; bila DNS terenkripsi diblokir saat proteksi aktif, aplikasi menawarkan jeda satu ketuk agar internet tidak putus.
+Di Beranda, kartu **Kesehatan proteksi** (tombol periksa ulang, lalu **Detail teknis**) menunjukkan apakah penyedia internet Anda menyadap atau memalsukan jawaban DNS biasa (mis. menyisipkan iklan atau halaman pengalihan), dan apakah jaringan saat ini mengizinkan DNS terenkripsi. Pemeriksaan juga berjalan otomatis saat aplikasi dibuka dan saat jaringan berganti; bila DNS terenkripsi diblokir saat proteksi aktif, Autopilot menjeda proteksi otomatis (atau aplikasi menawarkan jeda satu ketuk bila Autopilot dimatikan) agar internet tidak putus.
 
 ## Statistik Blokir NextDNS
-Bila memakai profil NextDNS pribadi (`xxxxxx.dns.nextdns.io`), tambahkan API key NextDNS (my.nextdns.io → Account) di kartu **Diblokir NextDNS** pada Beranda untuk melihat jumlah iklan/pelacak yang diblokir dalam 24 jam terakhir. Key hanya disimpan di HP dan hanya dikirim ke api.nextdns.io. Resolver publik (AdGuard, Cloudflare, Mullvad, Quad9) tidak menyediakan statistik.
+Bila memakai profil NextDNS pribadi (`xxxxxx.dns.nextdns.io`), tambahkan API key NextDNS (my.nextdns.io → Account) di kartu statistik NextDNS pada Beranda untuk melihat jumlah iklan/pelacak yang diblokir dalam 24 jam terakhir. Key hanya disimpan di HP dan hanya dikirim ke api.nextdns.io. Resolver publik (AdGuard, Cloudflare, Mullvad, Quad9) tidak menyediakan statistik.
 
 ## Laporan Diagnostik
 Tab **Lainnya → Laporan diagnostik → Buat laporan** memeriksa semua fitur sekaligus dan menyusun teks yang bisa disalin atau dibagikan saat melaporkan masalah. Laporan tidak memuat token, API key, nama Wi-Fi, maupun IP perangkat; crash terakhir (bila ada) ikut disertakan.
@@ -131,7 +141,7 @@ Jika belum sempat mengaktifkan izin:
 
 ## Otomasi (Tasker / MacroDroid)
 
-1. Di AetherDNS, nyalakan sakelar **Otomasi** (kartu paling bawah) dan salin **token rahasia**. Selama sakelar mati, receiver otomasi dinonaktifkan sepenuhnya.
+1. Di AetherDNS, buka **Lainnya → Otomasi**, nyalakan sakelarnya, dan salin **token rahasia**. Selama sakelar mati, receiver otomasi dinonaktifkan sepenuhnya.
 2. Di Tasker buat aksi **System → Send Intent** (MacroDroid: **Send Intent**):
 
 | Kolom | Nilai |

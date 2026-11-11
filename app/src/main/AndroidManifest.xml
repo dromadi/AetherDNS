@@ -4,9 +4,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Hanya untuk menjadwalkan ulang / menyelesaikan "Jeda 15 menit" setelah reboot -->
+    <!-- Setelah reboot: menyelesaikan "Jeda 15 menit" dan mendaftarkan ulang pemicu jaringan Autopilot / Aturan Pintar -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Notifikasi input kode penyambungan saat aktivasi bawaan (Android 13+ perlu izin runtime) -->
+    <!-- Notifikasi kode penyambungan (aktivasi bawaan) dan tindakan Autopilot (Android 13+ perlu izin runtime) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"

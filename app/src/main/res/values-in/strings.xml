@@ -493,4 +493,5 @@
     <string name="rules_now_base">Sekarang: tidak ada aturan yang berlaku, jadi pilihan utama dipakai.</string>
     <string name="status_rule_schedule">Jadwal: %1$s</string>
     <string name="status_rule_network">Aturan %1$s</string>
+    <string name="action_more_options">Opsi lainnya</string>
 </resources>

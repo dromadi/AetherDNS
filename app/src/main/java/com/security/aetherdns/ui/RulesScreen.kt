@@ -14,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,7 +53,11 @@ fun RulesContent(
     var showDialog by remember { mutableStateOf(false) }
 
     RulesCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            // Satu target untuk TalkBack: label dibacakan bersama status sakelar, seluruh baris bisa diketuk
+            modifier = Modifier.toggleable(value = rules.enabled, role = Role.Switch, onValueChange = { onUpdate(rules.copy(enabled = it)) })
+        ) {
             Icon(Icons.AutoMirrored.Filled.Rule, contentDescription = null, tint = PrimaryBlue)
             Spacer(modifier = Modifier.width(12.dp))
             Text(
@@ -60,7 +66,7 @@ fun RulesContent(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f)
             )
-            Switch(checked = rules.enabled, onCheckedChange = { onUpdate(rules.copy(enabled = it)) })
+            Switch(checked = rules.enabled, onCheckedChange = null)
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(

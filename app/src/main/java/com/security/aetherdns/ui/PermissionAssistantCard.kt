@@ -198,8 +198,7 @@ private fun AdbSection(selectedHostname: String, onRefresh: () -> Unit) {
                 onClick = {
                     copyToClipboard(context, "ADB Command", adbCommand)
                     Toast.makeText(context, R.string.toast_adb_copied, Toast.LENGTH_SHORT).show()
-                },
-                modifier = Modifier.size(28.dp)
+                }
             ) {
                 Icon(
                     Icons.Default.ContentCopy,

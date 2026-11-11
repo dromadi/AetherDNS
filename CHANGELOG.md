@@ -3,6 +3,26 @@
 Format per versi: `## [X.Y.Z] - YYYY-MM-DD`. Bagian versi yang cocok dengan tag rilis otomatis
 dipakai sebagai catatan rilis GitHub oleh `.github/workflows/release.yml`.
 
+## [2.1.2] - 2026-11-11
+
+Hasil audit keamanan, privasi, dan kesiapan rilis.
+
+### Keamanan
+- Autopilot tidak lagi mematikan proteksi bila sertifikat resolver tidak tepercaya (tanda penyadapan TLS). Sebelumnya penyadap bisa memaksa DNS kembali ke mode tanpa enkripsi.
+- Penerima otomasi hanya membaca extra yang dikenal dan tahan terhadap data aneh, sehingga aplikasi lain tidak bisa membuat AetherDNS crash sebelum token diperiksa.
+- Klien statistik NextDNS tidak mengikuti redirect, agar API key tidak pernah terkirim ke host lain.
+- Token otomasi yang disalin ditandai rahasia (tidak tampil di pratinjau clipboard Android 13+).
+- Workflow CI berjalan dengan izin baca saja; rilis gagal bila catatan rilis atau changelog toko belum ada.
+
+### Privasi
+- Laporan diagnostik menyamarkan alamat IP dalam pesan error, serta Config ID / nama perangkat NextDNS dan hostname resolver pribadi.
+
+### Aksesibilitas
+- Sakelar Autopilot, Aturan Pintar, dan Otomasi kini berlabel untuk TalkBack dan seluruh barisnya bisa diketuk; tombol menu statistik NextDNS berlabel; tombol salin perintah ADB dan tombol widget berukuran sentuh 48 dp.
+
+### Dokumentasi
+- Deskripsi toko dan README menyebut Autopilot, Aturan Pintar, Insight, serta kueri uji netral yang dikirim aplikasi.
+
 ## [2.1.1] - 2026-11-02
 
 ### Diperbaiki

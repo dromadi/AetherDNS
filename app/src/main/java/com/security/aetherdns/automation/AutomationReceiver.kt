@@ -68,16 +68,26 @@ class AutomationReceiver : BroadcastReceiver() {
         }
     }
 
-    /** Tasker/MacroDroid bisa mengirim extra sebagai String maupun angka; semua dinormalisasi ke String. */
+    /**
+     * Tasker/MacroDroid bisa mengirim extra sebagai String maupun angka; semua dinormalisasi ke String.
+     * Hanya kunci yang dikenal yang dibaca, dan pembacaan dibungkus: aplikasi lain bisa mengirim Parcelable kelas
+     * asing yang melempar saat di-unparcel, dan crash itu terjadi sebelum token diperiksa.
+     */
     private fun Intent.stringExtras(): Map<String, String?> {
-        val bundle = extras ?: return emptyMap()
-        return bundle.keySet().associateWith {
+        val bundle = runCatching { extras }.getOrNull() ?: return emptyMap()
+        return KNOWN_EXTRAS.associateWith { key ->
             @Suppress("DEPRECATION")
-            bundle.get(it)?.toString()
+            runCatching { bundle.get(key)?.toString() }.getOrNull()
         }
     }
 
     private companion object {
+        val KNOWN_EXTRAS = listOf(
+            AutomationProtocol.EXTRA_TOKEN,
+            AutomationProtocol.EXTRA_MINUTES,
+            AutomationProtocol.EXTRA_HOSTNAME,
+            AutomationProtocol.EXTRA_PROFILE
+        )
         const val TAG = "AetherDnsAutomation"
         const val TIMEOUT_MS = 9_000L
     }

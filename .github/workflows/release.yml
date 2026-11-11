@@ -41,6 +41,18 @@ jobs:
             exit 1
           fi
 
+      - name: Check changelogs exist for this version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          grep -q "^## \[$version\]" CHANGELOG.md || { echo "::error::CHANGELOG.md tidak punya bagian ## [$version]"; exit 1; }
+          for locale in en-US id; do
+            f="fastlane/metadata/android/$locale/changelogs/$code.txt"
+            [ -s "$f" ] || { echo "::error::$f tidak ada"; exit 1; }
+            n=$(wc -m < "$f")
+            [ "$n" -le 500 ] || { echo "::error::$f $n karakter (maks 500)"; exit 1; }
+          done
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -80,7 +92,8 @@ jobs:
             found { print }
           ' CHANGELOG.md > release_notes.md
           if [ ! -s release_notes.md ]; then
-            echo "Catatan rilis tidak ditemukan di CHANGELOG.md untuk $version." > release_notes.md
+            echo "::error::Catatan rilis tidak ditemukan di CHANGELOG.md untuk $version."
+            exit 1
           fi
           cat release_notes.md
 

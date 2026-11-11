@@ -108,4 +108,26 @@ class DiagnosticReportTest {
         assertTrue("PAUSED  by AUTOPILOT  dns.adguard-dns.com" in text)
         assertTrue("RESUMED  by AUTOPILOT" in text)
     }
+
+    @Test
+    fun `device addresses in error messages are redacted`() {
+        val detail = "ConnectException: failed to connect to dns.adguard-dns.com/94.140.14.14 (port 853) " +
+            "from /192.168.1.23 (port 40112) after 3500ms; v6 /2001:db8:85a3::8a2e:370:7334"
+        val text = DiagnosticReportFormatter.format(snapshot(probe = DotProbeResult.Failure(DotProbeCause.OTHER, detail)))
+        assertFalse("192.168.1.23" in text)
+        assertFalse("2001:db8" in text)
+        assertTrue("from /<ip> (port 40112)" in text)
+        // Jam dan nomor baris tidak ikut tersamarkan
+        assertTrue(DiagnosticReportFormatter.redactAddresses("at 10:15:30 in Foo.kt:42") == "at 10:15:30 in Foo.kt:42")
+    }
+
+    @Test
+    fun `nextdns profile and private resolvers are masked, presets are not`() {
+        val text = DiagnosticReportFormatter.format(snapshot(specifier = "my--phone-abc123.dns.nextdns.io"))
+        assertFalse("abc123" in text)
+        assertFalse("my--phone" in text)
+        assertTrue("<profile>.dns.nextdns.io" in text)
+        assertTrue(DiagnosticReportFormatter.maskHostname("dns.adguard-dns.com") == "dns.adguard-dns.com")
+        assertTrue(DiagnosticReportFormatter.maskHostname("home.resolver.example.org") == "<custom>.resolver.example.org")
+    }
 }

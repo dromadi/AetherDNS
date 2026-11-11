@@ -188,6 +188,8 @@ object UrlConnectionHttpGet : HttpGet {
     override fun get(url: String, headers: Map<String, String>): HttpResponse? = try {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
+            // API key memberi akses penuh akun NextDNS: jangan ikuti redirect ke host lain (header ikut terkirim)
+            connection.instanceFollowRedirects = false
             connection.connectTimeout = 8_000
             connection.readTimeout = 8_000
             headers.forEach { (k, v) -> connection.setRequestProperty(k, v) }

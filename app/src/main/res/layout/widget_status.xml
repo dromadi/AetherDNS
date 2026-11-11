@@ -45,8 +45,8 @@
 
     <ImageView
         android:id="@+id/widget_pause"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginStart="4dp"
         android:background="@drawable/widget_button_bg"
         android:contentDescription="@string/shortcut_pause_long"
@@ -55,8 +55,8 @@
 
     <ImageView
         android:id="@+id/widget_toggle"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginStart="6dp"
         android:background="@drawable/widget_button_bg"
         android:contentDescription="@string/shortcut_disable_long"

@@ -494,4 +494,5 @@
     <string name="rules_now_base">Now: no rule applies, so the main choice is used.</string>
     <string name="status_rule_schedule">Schedule: %1$s</string>
     <string name="status_rule_network">%1$s rule</string>
+    <string name="action_more_options">More options</string>
 </resources>

@@ -1,7 +1,10 @@
-<p>AetherDNS mengatur <b>DNS Pribadi</b> (DNS-over-TLS) bawaan Android ke resolver terenkripsi yang memblokir iklan, pelacak, malware, atau konten dewasa. Pekerjaannya dilakukan Android sendiri, jadi <b>tanpa VPN, tanpa layanan latar, dan tanpa boros baterai</b> — aplikasi boleh ditutup dan proteksi tetap aktif. Slot VPN tetap bebas untuk WireGuard, WARP, atau VPN lain.</p>
+<p>AetherDNS mengatur <b>DNS Pribadi</b> (DNS-over-TLS) bawaan Android ke resolver terenkripsi yang memblokir iklan, pelacak, malware, atau konten dewasa. Pekerjaannya dilakukan Android sendiri, jadi <b>tanpa VPN, tanpa layanan yang berjalan terus, dan tanpa boros baterai</b> (aplikasi hanya bangun beberapa detik saat jaringan berganti) — aplikasi boleh ditutup dan proteksi tetap aktif. Slot VPN tetap bebas untuk WireGuard, WARP, atau VPN lain.</p>
 
 <p><b>Fitur</b></p>
 <ul>
+<li><b>Autopilot</b>: menjeda proteksi untuk halaman login Wi-Fi dan jaringan yang memblokir DNS terenkripsi, pindah ke resolver sejenis bila pilihan Anda tak terjangkau, lalu kembali sendiri.</li>
+<li><b>Aturan Pintar</b>: resolver berbeda untuk Wi-Fi dan data seluler (atau otomatis yang tercepat), serta jadwal mingguan seperti mode keluarga malam hari.</li>
+<li><b>Insight</b>, hanya tersimpan di HP: kecepatan DNS per jaringan, rapor jaringan, riwayat proteksi, dan uji stabilitas koneksi.</li>
 <li>13 resolver teruji yang dikelompokkan per tujuan: blokir iklan (AdGuard, Control D, Mullvad), keluarga, keamanan saja (Quad9, Cloudflare), enkripsi saja — plus profil NextDNS atau server Anda sendiri.</li>
 <li>Uji kecepatan &amp; filter: mengukur latensi tiap resolver dan berapa domain iklan uji yang diblokir, sebelum Anda beralih.</li>
 <li>Cek jaringan: menunjukkan apakah ISP menyadap atau memalsukan DNS biasa, dan memperingatkan bila jaringan memblokir DNS terenkripsi — dengan tombol jeda 15 menit.</li>
@@ -16,4 +19,4 @@
 
 <p><b>Batasan:</b> pemblokiran DNS tidak bisa menghapus iklan YouTube, Instagram, atau TikTok, karena iklannya dikirim dari server yang sama dengan videonya.</p>
 
-<p>Tanpa akun, tanpa analitik, tanpa pelacakan. Aplikasi hanya menghubungi resolver yang Anda uji atau pilih (dan api.nextdns.io bila Anda menambahkan API key NextDNS).</p>
+<p>Tanpa akun, tanpa analitik, tanpa pelacakan. Selain resolver yang Anda uji atau pilih (dan api.nextdns.io bila Anda menambahkan API key NextDNS), aplikasi hanya mengirim kueri uji netral untuk example.com ke resolver publik (Cloudflare, Google) untuk memeriksa jaringan. Tidak ada data pribadi, nama Wi-Fi, atau alamat IP yang dikirim atau disimpan.</p>
