@@ -1,0 +1,3 @@
+• Security: Autopilot no longer turns protection off on signs of interception; automation ignores malformed data; the NextDNS API key never follows redirects
+• Privacy: the diagnostic report masks IPs, NextDNS Config ID and private resolvers
+• Accessibility: labelled switches for TalkBack and larger touch targets

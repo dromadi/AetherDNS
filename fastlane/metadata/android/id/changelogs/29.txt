@@ -1,0 +1,3 @@
+• Keamanan: Autopilot tidak mematikan proteksi saat ada tanda penyadapan; otomasi tahan data aneh; API key NextDNS tidak ikut redirect
+• Privasi: laporan diagnostik menyamarkan IP, Config ID NextDNS, dan resolver pribadi
+• Aksesibilitas: sakelar berlabel untuk TalkBack, tombol lebih mudah disentuh

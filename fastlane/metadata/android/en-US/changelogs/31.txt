@@ -1,0 +1,3 @@
+• Mullvad presets removed: Mullvad shut down its public DNS service. If you still use it, the health card now tells you to pick another resolver
+• Fix: turning protection off or pausing it while a resolver check was running could be undone, switching protection back on
+• Fix: the ad-block check misread IPv6 blocking (::) as not blocked
