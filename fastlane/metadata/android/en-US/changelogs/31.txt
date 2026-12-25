@@ -1,0 +1,2 @@
+• Fix: turning protection off or pausing it while a resolver check was running could be undone, switching protection back on
+• Fix: the ad-block check misread IPv6 blocking (::) as not blocked

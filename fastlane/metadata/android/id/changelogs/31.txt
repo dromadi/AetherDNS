@@ -1,0 +1,2 @@
+• Perbaikan: mematikan atau menjeda proteksi saat pengecekan resolver berjalan bisa terbatalkan sehingga proteksi menyala lagi
+• Perbaikan: pengecekan blokir iklan salah membaca blokir IPv6 (::) sebagai tidak diblokir

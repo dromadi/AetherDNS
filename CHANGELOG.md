@@ -3,6 +3,14 @@
 Format per versi: `## [X.Y.Z] - YYYY-MM-DD`. Bagian versi yang cocok dengan tag rilis otomatis
 dipakai sebagai catatan rilis GitHub oleh `.github/workflows/release.yml`.
 
+## [2.1.4] - 2026-12-25
+
+Tinjauan silang atas laporan audit dari asisten AI lain (dibuat untuk kode v1.3.0); dua temuan masih berlaku di versi ini.
+
+### Perbaikan
+- Mematikan atau menjeda proteksi saat pengecekan resolver baru sedang berjalan (mis. tombol ditekan cepat berturut-turut) bisa tertimpa: pemulihan otomatis menulis ulang setelan lama sehingga proteksi menyala lagi. Kini matikan & jeda menunggu proses itu selesai.
+- Audit blokir iklan salah membaca blokir IPv6 (`::`) sebagai "tidak diblokir", karena Android menuliskannya sebagai `0:0:0:0:0:0:0:0`.
+
 ## [2.1.3] - 2026-11-11
 
 Hasil pentest (detail di `docs/SECURITY-AUDIT.md`).

@@ -30,6 +30,15 @@ class DnsAuditorTest {
     }
 
     @Test
+    fun javaLongFormIpv6SinkholeIsBlocked() = runTest {
+        // InetAddress("::").hostAddress di Java/Android = "0:0:0:0:0:0:0:0", bukan "::"
+        val summary = auditor(mapOf(control, "applovin.com" to listOf("0:0:0:0:0:0:0:0"))).runAudit()
+
+        assertEquals(AuditOutcome.SINKHOLE, summary.items.single { it.domain == "applovin.com" }.outcome)
+        assertEquals("0:0:0:0:0:0:0:0", java.net.InetAddress.getByName("::").hostAddress)
+    }
+
+    @Test
     fun unfilteredResolverIsLeaking() = runTest {
         val everything = AdTestDomains.domains.associateWith { listOf("203.0.113.7") } + control
         val summary = auditor(everything).runAudit()

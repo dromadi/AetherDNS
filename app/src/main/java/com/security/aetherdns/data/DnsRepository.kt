@@ -176,8 +176,10 @@ class DnsRepository(
         }
 
     suspend fun disable(source: ChangeSource = ChangeSource.APP): Boolean = tracked(source) {
-        pauseController.cancel()
-        DnsManager.disablePrivateDns(context).isSuccess
+        applier.exclusive {
+            pauseController.cancel()
+            DnsManager.disablePrivateDns(context).isSuccess
+        }
     }
 
     /**
@@ -196,7 +198,7 @@ class DnsRepository(
     }
 
     suspend fun pause(durationMs: Long, source: ChangeSource = ChangeSource.APP): PauseResult =
-        tracked(source) { pauseController.pause(durationMs) }
+        tracked(source) { applier.exclusive { pauseController.pause(durationMs) } }
 
     suspend fun resumeNow(source: ChangeSource = ChangeSource.APP): ApplyResult =
         tracked(source) { pauseController.resumeNow() }

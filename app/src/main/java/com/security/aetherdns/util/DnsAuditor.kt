@@ -117,6 +117,10 @@ class DnsAuditor(
     companion object {
         const val CONTROL_DOMAIN = "connectivitycheck.gstatic.com"
         internal const val PROTECTED_THRESHOLD = 2
-        private val SINKHOLE_ADDRESSES = setOf("0.0.0.0", "127.0.0.1", "::", "::1")
+        // Java menulis IPv6 dalam bentuk panjang (`InetAddress.hostAddress` untuk `::` = "0:0:0:0:0:0:0:0"),
+        // jadi kedua bentuk dicantumkan; tanpa bentuk panjang, sinkhole AAAA terbaca sebagai RESOLVED.
+        private val SINKHOLE_ADDRESSES = setOf(
+            "0.0.0.0", "127.0.0.1", "::", "::1", "0:0:0:0:0:0:0:0", "0:0:0:0:0:0:0:1"
+        )
     }
 }

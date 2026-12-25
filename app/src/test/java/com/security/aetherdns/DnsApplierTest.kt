@@ -147,4 +147,32 @@ class DnsApplierTest {
         assertEquals(DnsManager.MODE_HOSTNAME, settings.mode)
         assertEquals("dead.example.net", settings.specifier)
     }
+
+    @Test
+    fun disableDuringSelfHealingIsNotOverwrittenByRestore() = runTest {
+        // Pengguna mematikan proteksi saat self-healing sedang retry: pemulihan `finally` tidak boleh
+        // menulis ulang mode strict lama setelahnya. `exclusive` menunggu apply selesai lebih dulu.
+        val settings = brokenStrictMode()
+        val retryStarted = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val prober = object : DotProber {
+            var calls = 0
+            override suspend fun probe(hostname: String): DotProbeResult {
+                if (calls++ == 0) return resolveFail
+                retryStarted.complete(Unit)
+                release.await()
+                return tlsFail
+            }
+        }
+        val applier = DnsApplier(settings, prober, retryDelayMs = 0, retryAttempts = 1)
+
+        val applyJob = async { applier.apply("dns.adguard-dns.com") }
+        retryStarted.await()
+        val disableJob = async { applier.exclusive { settings.writeMode(DnsManager.MODE_OFF) } }
+        release.complete(Unit)
+        applyJob.await()
+        disableJob.await()
+
+        assertEquals(DnsManager.MODE_OFF, settings.mode)
+    }
 }

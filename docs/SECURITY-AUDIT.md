@@ -8,6 +8,19 @@ Ringkasan tingkat: **Tinggi** = bisa dieksploitasi dengan dampak nyata; **Sedang
 
 ---
 
+## Tinjauan silang 2026-12-25 (laporan agen lain → diperbaiki di v2.1.4)
+
+Laporan audit dari asisten AI lain ternyata dibuat untuk salinan v1.3.0. Setiap temuannya diperiksa ulang
+terhadap v2.1.3:
+
+| ID | Temuan | Berlaku di v2.1.3? | Status |
+| :--- | :--- | :--- | :--- |
+| X-1 | `disable()` / jeda tidak memakai kunci `DnsApplier`; `finally` self-healing bisa menulis ulang mode strict setelah pengguna mematikan proteksi. | Ya | ✅ v2.1.4: `DnsApplier.exclusive` (uji `disableDuringSelfHealingIsNotOverwrittenByRestore`). |
+| X-2 | Deteksi sinkhole IPv6 berbasis string. `InetAddress.hostAddress` menulis `::` sebagai `0:0:0:0:0:0:0:0`. | Ya | ✅ v2.1.4: bentuk panjang ditambahkan (uji `javaLongFormIpv6SinkholeIsBlocked`). |
+| X-3 | Probe DoT hanya mencoba alamat pertama hasil resolusi (tidak ada fallback IPv4/IPv6). | Ya | ⏳ Dampak kecil (resolver sistem mengurutkan alamat sesuai jaringan; probe hanya pra-cek). |
+| X-4 | `pm grant` tanpa `--user` (profil kerja / multi-user). | Ya | ⏳ Perlu uji di HP dengan profil kerja. |
+| X-5 | Urutan tulis specifier → mode, tile lewat repository, refresh saat `onResume`, `org.gradle.java.home`, rollback self-healing, `NetworkCallback`. | Tidak (sudah ada sejak v1.4–v2.1) | — |
+
 ## Audit 2026-11-11 (v2.1.1 → diperbaiki di v2.1.2)
 
 Cakupan: keamanan & privasi (kode, manifest, PendingIntent, receiver, aktivasi ADB, Shizuku, TLS, NextDNS,

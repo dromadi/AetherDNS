@@ -38,6 +38,13 @@ class DnsApplier(
 ) {
     private val mutex = Mutex()
 
+    /**
+     * Menjalankan penulisan lain (matikan, jeda) di bawah kunci yang sama dengan [apply], agar tidak bisa
+     * menyela pemulihan self-healing: tanpa ini, `finally` di [apply] bisa menulis ulang mode lama setelah
+     * pengguna mematikan proteksi. [block] tidak boleh memanggil [apply] (Mutex tidak reentrant).
+     */
+    suspend fun <T> exclusive(block: suspend () -> T): T = mutex.withLock { block() }
+
     suspend fun apply(hostname: String, probe: Boolean = true): ApplyResult = mutex.withLock {
         if (!settings.hasPermission()) {
             return ApplyResult.Failure(ApplyError.NoPermission)
