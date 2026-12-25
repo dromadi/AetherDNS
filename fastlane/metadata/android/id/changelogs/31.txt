@@ -1,2 +1,3 @@
+• Preset Mullvad dihapus: Mullvad menghentikan layanan DNS publiknya. Bila masih dipakai, kartu Kesehatan kini meminta memilih resolver lain
 • Perbaikan: mematikan atau menjeda proteksi saat pengecekan resolver berjalan bisa terbatalkan sehingga proteksi menyala lagi
 • Perbaikan: pengecekan blokir iklan salah membaca blokir IPv6 (::) sebagai tidak diblokir

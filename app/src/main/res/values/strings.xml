@@ -56,9 +56,6 @@
     <string name="preset_adguard_family_name">AdGuard Family</string>
     <string name="preset_adguard_family_category">Family &amp; ads</string>
     <string name="preset_adguard_family_desc">Blocks in-app ads, adult sites, and enforces SafeSearch.</string>
-    <string name="preset_mullvad_name">Mullvad Privacy Adblock</string>
-    <string name="preset_mullvad_category">Privacy &amp; ads</string>
-    <string name="preset_mullvad_desc">Mullvad\'s official zero-logging resolver with an ad and tracker blocklist.</string>
     <string name="preset_cloudflare_name">Cloudflare 1.1.1.2 (Security)</string>
     <string name="preset_cloudflare_category">Anti-malware</string>
     <string name="preset_cloudflare_desc">Blocks malware, phishing, ransomware, and C2 domains in real time. Does not block ads.</string>
@@ -71,12 +68,6 @@
     <string name="preset_controld_name">Control D Free</string>
     <string name="preset_controld_category">Ads &amp; trackers</string>
     <string name="preset_controld_desc">Free Control D resolver that blocks ads, trackers, and malware.</string>
-    <string name="preset_mullvad_extended_name">Mullvad Extended</string>
-    <string name="preset_mullvad_extended_category">Ads &amp; malware</string>
-    <string name="preset_mullvad_extended_desc">Mullvad\'s zero-logging resolver blocking ads, trackers, and malware.</string>
-    <string name="preset_mullvad_all_name">Mullvad All</string>
-    <string name="preset_mullvad_all_category">Strict family</string>
-    <string name="preset_mullvad_all_desc">Blocks ads, trackers, malware, adult content, gambling, and social media.</string>
     <string name="preset_quad9_name">Quad9</string>
     <string name="preset_quad9_category">Anti-malware</string>
     <string name="preset_quad9_desc">Swiss non-profit resolver that blocks malware and phishing without logging your IP. Does not block ads.</string>
@@ -414,6 +405,7 @@
     <string name="stability_advice_network">Even the comparison resolver is unstable, so this network itself is unreliable (weak signal, or it interferes with encrypted DNS). Pause protection while you are on it if pages keep failing to load.</string>
     <string name="stability_advice_switch">%1$s is stable here (typically %2$d ms) and blocks the same kind of content. Switching should stop the drops.</string>
     <string name="stability_advice_none">Your resolver is unreliable from this network and no similar resolver is stable right now. Try again later, or temporarily use Cloudflare (no ad blocking).</string>
+    <string name="health_resolver_retired">This DNS service has shut down — choose another resolver to keep the internet working</string>
     <string name="health_dns_unreliable">Encrypted DNS often fails on this network</string>
     <string name="insight_source_autopilot">by Autopilot</string>
     <string name="autopilot_title">Autopilot</string>

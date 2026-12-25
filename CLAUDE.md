@@ -125,7 +125,7 @@ Basis kode berlokasi di `app/src/main/java/com/security/aetherdns/`:
   - `ProtectionHistory.kt`: riwayat aktif/jeda/matikan/ganti resolver (`HistoryTracker`, `FileHistoryStore`). Diuji di `ProtectionHistoryTest`.
   - `ProfileRepository.kt`: Profil kustom tersimpan (`ProfileStore`, `ProfileCodec`). Diuji di `ProfileRepositoryTest`.
 - `model/`:
-  - `DnsProfile.kt`: Data class profil DoT resolver, `PresetGroup` (ADS / FAMILY / SECURITY / PLAIN), dan koleksi `DefaultProfiles` (`list`, `grouped`; nama/kategori/deskripsi via `@StringRes`). Preset baru wajib punya uji di `LiveDotProbeTest` (ad-blocker: blokir ≥ 2 domain uji; non-filter: lolos ≥ 3).
+  - `DnsProfile.kt`: Data class profil DoT resolver, `PresetGroup` (ADS / FAMILY / SECURITY / PLAIN), dan koleksi `DefaultProfiles` (`list`, `grouped`; nama/kategori/deskripsi via `@StringRes`). Preset baru wajib punya uji di `LiveDotProbeTest` (ad-blocker: blokir ≥ 2 domain uji; non-filter: lolos ≥ 3). Resolver yang dihentikan penyedianya dihapus dari `list` dan dicatat di `DefaultProfiles.isRetired` (kartu Kesehatan memperingatkan pengguna yang masih memakainya; AetherDNS tidak menggantinya sendiri).
 - `util/`:
   - `DnsManager.kt`: Helper wrapper interaksi native Android (`Settings.Global`, `ConnectivityManager.getLinkProperties`).
   - `DotProbe.kt`: Pre-flight test DoT (SSLSocket + SNI + hostname verifier + query DNS RFC 7858) dengan typed `DotProbeCause` dan latensi. `DotProbeClient` menerima `HostnameVerifier` (verifier default `HttpsURLConnection` selalu menolak di JVM desktop); `object DotProbe` adalah instance default untuk aplikasi.

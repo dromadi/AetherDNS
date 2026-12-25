@@ -5,7 +5,7 @@
 <li><b>Autopilot</b>: pauses protection for Wi-Fi login pages and networks that block encrypted DNS, switches to a similar resolver when yours is unreachable, and restores your choice by itself.</li>
 <li><b>Smart rules</b>: a different resolver for Wi-Fi and mobile data (or the fastest one automatically), and weekly schedules such as family mode at night.</li>
 <li><b>Insights</b>, all stored only on the phone: DNS speed per network, network report, protection history, and a connection stability test.</li>
-<li>13 tested resolvers grouped by purpose: block ads (AdGuard, Control D, Mullvad), family, security only (Quad9, Cloudflare), encryption only — plus your own NextDNS profile or server.</li>
+<li>10 tested resolvers grouped by purpose: block ads (AdGuard, Control D), family, security only (Quad9, Cloudflare), encryption only — plus your own NextDNS profile or server.</li>
 <li>Speed &amp; filter test: measures each resolver's latency and how many ad test domains it blocks, before you switch.</li>
 <li>Network check: shows whether your ISP intercepts or forges regular DNS answers, and warns when a network blocks encrypted DNS — with a one-tap 15-minute pause.</li>
 <li>NextDNS block statistics (with your own API key).</li>

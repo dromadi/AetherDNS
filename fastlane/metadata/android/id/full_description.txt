@@ -5,7 +5,7 @@
 <li><b>Autopilot</b>: menjeda proteksi untuk halaman login Wi-Fi dan jaringan yang memblokir DNS terenkripsi, pindah ke resolver sejenis bila pilihan Anda tak terjangkau, lalu kembali sendiri.</li>
 <li><b>Aturan Pintar</b>: resolver berbeda untuk Wi-Fi dan data seluler (atau otomatis yang tercepat), serta jadwal mingguan seperti mode keluarga malam hari.</li>
 <li><b>Insight</b>, hanya tersimpan di HP: kecepatan DNS per jaringan, rapor jaringan, riwayat proteksi, dan uji stabilitas koneksi.</li>
-<li>13 resolver teruji yang dikelompokkan per tujuan: blokir iklan (AdGuard, Control D, Mullvad), keluarga, keamanan saja (Quad9, Cloudflare), enkripsi saja — plus profil NextDNS atau server Anda sendiri.</li>
+<li>10 resolver teruji yang dikelompokkan per tujuan: blokir iklan (AdGuard, Control D), keluarga, keamanan saja (Quad9, Cloudflare), enkripsi saja — plus profil NextDNS atau server Anda sendiri.</li>
 <li>Uji kecepatan &amp; filter: mengukur latensi tiap resolver dan berapa domain iklan uji yang diblokir, sebelum Anda beralih.</li>
 <li>Cek jaringan: menunjukkan apakah ISP menyadap atau memalsukan DNS biasa, dan memperingatkan bila jaringan memblokir DNS terenkripsi — dengan tombol jeda 15 menit.</li>
 <li>Statistik blokir NextDNS (dengan API key Anda sendiri).</li>

@@ -53,28 +53,6 @@ object DefaultProfiles {
             descriptionRes = R.string.preset_adguard_family_desc
         ),
         DnsProfile(
-            id = "mullvad_adblock",
-            hostname = "adblock.dns.mullvad.net",
-            nameRes = R.string.preset_mullvad_name,
-            categoryRes = R.string.preset_mullvad_category,
-            descriptionRes = R.string.preset_mullvad_desc
-        ),
-        DnsProfile(
-            id = "mullvad_extended",
-            hostname = "extended.dns.mullvad.net",
-            nameRes = R.string.preset_mullvad_extended_name,
-            categoryRes = R.string.preset_mullvad_extended_category,
-            descriptionRes = R.string.preset_mullvad_extended_desc
-        ),
-        DnsProfile(
-            id = "mullvad_all",
-            group = PresetGroup.FAMILY,
-            hostname = "all.dns.mullvad.net",
-            nameRes = R.string.preset_mullvad_all_name,
-            categoryRes = R.string.preset_mullvad_all_category,
-            descriptionRes = R.string.preset_mullvad_all_desc
-        ),
-        DnsProfile(
             id = "cloudflare_family",
             group = PresetGroup.FAMILY,
             hostname = "family.cloudflare-dns.com",
@@ -138,4 +116,18 @@ object DefaultProfiles {
         get() = PresetGroup.entries.mapNotNull { group ->
             list.filter { it.group == group }.takeIf { it.isNotEmpty() }?.let { group to it }
         }
+
+    /**
+     * Resolver publik yang sudah dihentikan penyedianya. Tetap dikenali agar pengguna yang masih memakainya
+     * (preset lama, profil kustom, aturan) diberi tahu — dalam mode strict resolver mati berarti internet mati.
+     * AetherDNS tidak menggantinya sendiri tanpa aksi pengguna.
+     */
+    private val RETIRED_SUFFIXES = listOf(
+        "dns.mullvad.net" // Layanan DNS publik Mullvad dihentikan November 2026
+    )
+
+    fun isRetired(hostname: String): Boolean {
+        val host = hostname.trim().trimEnd('.').lowercase()
+        return host.isNotEmpty() && RETIRED_SUFFIXES.any { host == it || host.endsWith(".$it") }
+    }
 }

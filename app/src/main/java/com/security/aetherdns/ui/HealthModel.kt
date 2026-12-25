@@ -5,8 +5,10 @@ import com.security.aetherdns.R
 import com.security.aetherdns.data.DnsState
 import com.security.aetherdns.data.LatencySummary
 import com.security.aetherdns.data.SpeedLevel
+import com.security.aetherdns.model.DefaultProfiles
 import com.security.aetherdns.util.AuditSummary
 import com.security.aetherdns.util.CheckResult
+import com.security.aetherdns.util.DnsManager
 import com.security.aetherdns.util.NetworkCheck
 import com.security.aetherdns.util.NetworkReport
 
@@ -47,6 +49,11 @@ object HealthModel {
             !active -> HealthRow(HealthLevel.BAD, R.string.health_encryption_off)
             state.isSystemDoTValidated -> HealthRow(HealthLevel.GOOD, R.string.health_encryption_on)
             else -> HealthRow(HealthLevel.PENDING, R.string.health_encryption_pending)
+        }
+
+        // Resolver yang sudah dihentikan penyedianya: penyebab paling mungkin bila internet mati
+        if (state.mode == DnsManager.MODE_HOSTNAME && DefaultProfiles.isRetired(state.specifier)) {
+            rows += HealthRow(HealthLevel.BAD, R.string.health_resolver_retired)
         }
 
         // 2. Pemblokiran iklan (hanya bermakna saat proteksi aktif)

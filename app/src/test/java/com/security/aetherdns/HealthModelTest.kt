@@ -28,6 +28,26 @@ class HealthModelTest {
     private fun texts(summary: com.security.aetherdns.ui.HealthSummary) = summary.rows.map { it.text }
 
     @Test
+    fun `retired resolver is flagged as a problem`() {
+        val mullvad = active.copy(specifier = "adblock.dns.mullvad.net", isSystemDoTValidated = false)
+        val summary = HealthModel.summarize(mullvad, blocksAds = null, report = report(), audit = null)
+        assertEquals(HealthLevel.BAD, summary.level)
+        assertTrue(R.string.health_resolver_retired in texts(summary))
+        // Setelan lama tetap tersimpan saat proteksi mati: tidak perlu diperingatkan
+        assertFalse(R.string.health_resolver_retired in texts(HealthModel.summarize(mullvad.copy(mode = "off", isProtectionActive = false), null, report(), null)))
+    }
+
+    @Test
+    fun `retired list matches only that provider`() {
+        assertTrue(com.security.aetherdns.model.DefaultProfiles.isRetired("ALL.dns.mullvad.net."))
+        assertTrue(com.security.aetherdns.model.DefaultProfiles.isRetired("dns.mullvad.net"))
+        assertFalse(com.security.aetherdns.model.DefaultProfiles.isRetired("evil-dns.mullvad.net.example.com"))
+        assertFalse(com.security.aetherdns.model.DefaultProfiles.isRetired("notdns.mullvad.net.org"))
+        assertFalse(com.security.aetherdns.model.DefaultProfiles.isRetired("dns.adguard-dns.com"))
+        assertTrue(com.security.aetherdns.model.DefaultProfiles.list.none { com.security.aetherdns.model.DefaultProfiles.isRetired(it.hostname) })
+    }
+
+    @Test
     fun `all good when encrypted, ads blocked and network clean`() {
         val summary = HealthModel.summarize(active, blocksAds = true, report = report(), audit = audit(4))
         assertEquals(HealthLevel.GOOD, summary.level)

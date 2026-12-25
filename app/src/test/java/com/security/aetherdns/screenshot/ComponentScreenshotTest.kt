@@ -273,7 +273,7 @@ class ComponentScreenshotTest {
                                 listOf(
                                     StabilityResult(ag, listOf(480L, 520L, 2900L, 510L, 470L, 495L, 530L, 505L, 490L), 3),
                                     StabilityResult("p2.freedns.controld.com", List(12) { 110L + it * 3 }, 0),
-                                    StabilityResult("adblock.dns.mullvad.net", List(12) { 240L + it * 5 }, 0),
+                                    StabilityResult("p2.freedns.controld.com", List(12) { 240L + it * 5 }, 0),
                                     StabilityResult("1dot1dot1dot1.cloudflare-dns.com", List(12) { 35L + it }, 0)
                                 ),
                                 StabilityAdvice.SwitchTo("p2.freedns.controld.com", 128)

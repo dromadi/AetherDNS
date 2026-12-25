@@ -106,13 +106,6 @@ class LiveDotProbeTest {
     }
 
     @Test
-    fun mullvadAdblockBlocksSomeAdDomains() {
-        val result = successOf("adblock.dns.mullvad.net")
-        println("Mullvad: ${result.latency.totalMs} ms, filter=${result.filter}")
-        assertTrue(result.filter.toString(), result.filter.blocked.size >= 2)
-    }
-
-    @Test
     fun cloudflareSecurityDoesNotBlockAds() {
         val result = successOf("security.cloudflare-dns.com")
         println("Cloudflare Security: ${result.latency.totalMs} ms, filter=${result.filter}")
@@ -123,20 +116,6 @@ class LiveDotProbeTest {
     fun controlDFreeBlocksAdDomains() {
         val result = successOf("p2.freedns.controld.com")
         println("Control D Free: ${result.latency.totalMs} ms, filter=${result.filter}")
-        assertTrue(result.filter.toString(), result.filter.blocked.size >= 2)
-    }
-
-    @Test
-    fun mullvadExtendedBlocksAdDomains() {
-        val result = successOf("extended.dns.mullvad.net")
-        println("Mullvad Extended: ${result.latency.totalMs} ms, filter=${result.filter}")
-        assertTrue(result.filter.toString(), result.filter.blocked.size >= 2)
-    }
-
-    @Test
-    fun mullvadAllBlocksAdDomains() {
-        val result = successOf("all.dns.mullvad.net")
-        println("Mullvad All: ${result.latency.totalMs} ms, filter=${result.filter}")
         assertTrue(result.filter.toString(), result.filter.blocked.size >= 2)
     }
 

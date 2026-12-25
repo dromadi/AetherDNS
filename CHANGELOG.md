@@ -5,7 +5,10 @@ dipakai sebagai catatan rilis GitHub oleh `.github/workflows/release.yml`.
 
 ## [2.1.4] - 2026-12-25
 
-Tinjauan silang atas laporan audit dari asisten AI lain (dibuat untuk kode v1.3.0); dua temuan masih berlaku di versi ini.
+Tinjauan silang atas laporan audit dari asisten AI lain (dibuat untuk kode v1.3.0); dua temuan masih berlaku di versi ini. Uji resolver live juga menemukan Mullvad sudah mati.
+
+### Resolver
+- **Mullvad dihapus**: Mullvad menghentikan layanan DNS publiknya (November 2026); ketiga preset Mullvad tidak lagi menjawab. Bila HP masih memakai `*.dns.mullvad.net`, kartu Kesehatan kini menampilkan "Layanan DNS ini sudah dihentikan — pilih resolver lain". Penggantinya untuk blokir iklan: AdGuard atau Control D.
 
 ### Perbaikan
 - Mematikan atau menjeda proteksi saat pengecekan resolver baru sedang berjalan (mis. tombol ditekan cepat berturut-turut) bisa tertimpa: pemulihan otomatis menulis ulang setelan lama sehingga proteksi menyala lagi. Kini matikan & jeda menunggu proses itu selesai.
